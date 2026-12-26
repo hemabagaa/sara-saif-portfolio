@@ -1450,7 +1450,7 @@ section, main, header, footer, .wrap, .brand, .charts, .ch, .cp-chart-box, .cp-g
 
 
 /* === شاشة التحميل (Preloader) === */
-#loader{position:fixed;inset:0;display:grid;place-items:center;background:#fff;z-index:9999;transition:opacity .5s ease}
+#loader{position:fixed;inset:0;display:grid;place-items:center;background:#fff;z-index:9999;transition:opacity .4s ease}
 #loader.hide{opacity:0;pointer-events:none}
 #loader .box{position:relative;width:min(80vmin,360px);aspect-ratio:1;display:grid;place-items:center}
 #loader .ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#0000 10%,#662d91 50%,#0000 50% 60%,#f7941d);-webkit-mask:radial-gradient(closest-side,#0000 93%,#000 94%);mask:radial-gradient(closest-side,#0000 93%,#000 94%);animation:ldSpin 1.2s linear infinite}
@@ -2362,20 +2362,17 @@ render();
 (function(){
   const l = document.getElementById('loader');
   if (!l) return;
-  const start = performance.now();
   let done = false;
   const hide = () => {
     if (done) return;
     done = true;
-    const wait = Math.max(0, 900 - (performance.now() - start));
-    setTimeout(() => {
-      l.classList.add('hide');
-      setTimeout(() => l.remove(), 550);
-    }, wait);
+    l.classList.add('hide');
+    setTimeout(() => l.remove(), 450);
   };
-  if (document.readyState === 'complete') hide();
-  else addEventListener('load', hide, { once: true });
-  setTimeout(hide, 10000);
+  // Always hide in under 2 seconds (1.2s smooth display, hard cap 1.6s)
+  if (document.readyState !== 'loading') setTimeout(hide, 1200);
+  else document.addEventListener('DOMContentLoaded', () => setTimeout(hide, 1200), { once: true });
+  setTimeout(hide, 1600);
 })();
 </script>
 </body>
